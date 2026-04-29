@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بابل | Cinematic AAA+ Ultra</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:tahoma;}
+body{background:#000;color:#fff;overflow:hidden;}
+
+/* ===== INTRO ===== */
+#intro{
+position:fixed;inset:0;
+z-index:99999;
+background:radial-gradient(circle,#000,#050505);
+display:flex;
+align-items:center;
+justify-content:center;
+flex-direction:column;
+transition:1s;
+}
+
+#intro h1{
+font-size:110px;
+color:gold;
+letter-spacing:14px;
+animation:glow 2s infinite alternate;
+}
+
+@keyframes glow{
+from{filter:drop-shadow(0 0 10px orange);}
+to{filter:drop-shadow(0 0 60px red);}
+}
+
+#intro p{
+max-width:650px;
+text-align:center;
+margin-top:20px;
+opacity:.8;
+line-height:1.9;
+}
+
+/* ===== CANVAS ===== */
+#river{
+position:absolute;
+bottom:0;
+left:0;
+width:100%;
+height:280px;
+filter:blur(0.3px) contrast(1.3);
+}
+
+#fog{
+position:absolute;
+bottom:0;
+left:0;
+width:100%;
+height:280px;
+background:radial-gradient(circle at 50% 30%, rgba(255,255,255,0.08), transparent 70%);
+pointer-events:none;
+mix-blend-mode:screen;
+animation: fogMove 15s infinite linear;
+background-size:200% 200%;
+}
+
+@keyframes fogMove{
+0%{background-position:0 50%}
+100%{background-position:100% 50%}
+}
+
+#rain{
+position:fixed;
+inset:0;
+pointer-events:none;
+}
+
+/* ===== MAIN ===== */
+#main{display:none;overflow-x:hidden;}
+
+.hero{
+height:100vh;
+position:relative;
+display:flex;
+align-items:center;
+justify-content:center;
+text-align:center;
+overflow:hidden;
+}
+
+.hero video{
+position:absolute;
+width:100%;
+height:100%;
+object-fit:cover;
+filter:brightness(.45) contrast(1.2);
+}
+
+.overlay{
+position:absolute;inset:0;
+background:radial-gradient(circle,transparent,black 85%);
+}
+
+.title{
+font-size:120px;
+color:gold;
+animation:fire 2s infinite alternate;
+}
+
+@keyframes fire{
+from{text-shadow:0 0 10px orange;}
+to{text-shadow:0 0 50px red;}
+}
+
+section{padding:100px 10%;}
+
+.card{
+background:rgba(255,255,255,.05);
+padding:25px;
+border-radius:15px;
+margin:20px 0;
+transform:translateY(40px);
+opacity:0;
+transition:1s;
+border:1px solid rgba(255,255,255,.1);
+line-height:1.9;
+}
+
+.card.show{transform:translateY(0);opacity:1;}
+
+h3{color:gold;font-size:30px;}
+
+.timeline{display:flex;overflow-x:auto;gap:20px;padding:40px;}
+
+.event{
+min-width:250px;
+background:#111;
+padding:20px;
+border-radius:12px;
+border:1px solid gold;
+cursor:pointer;
+transition:.4s;
+}
+
+.event:hover{
+transform:scale(1.1);
+background:gold;
+color:black;
+}
+
+/* ===== MODAL ===== */
+#modal{
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.85);
+display:none;
+align-items:center;
+justify-content:center;
+z-index:1000;
+}
+
+.box{
+background:#0a0a0a;
+padding:30px;
+border-radius:15px;
+max-width:500px;
+border:1px solid gold;
+}
+
+.box h2{color:gold;margin-bottom:15px;}
+
+.box button{
+margin-top:15px;
+padding:10px 20px;
+background:gold;
+border:none;
+cursor:pointer;
+}
+
+/* AUDIO */
+#audioBtn{
+position:fixed;top:20px;left:20px;
+z-index:999;
+padding:10px 20px;
+background:gold;
+border:none;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div id="intro">
+<h1>بــابــل</h1>
+<p>مدينة الحضارات الأولى بين الفرات والطين والنار</p>
+<canvas id="river"></canvas>
+<div id="fog"></div>
+</div>
+
+<canvas id="rain"></canvas>
+
+<button id="audioBtn">الصوت</button>
+
+<audio id="audio" loop>
+<source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_3b5c1d.mp3">
+</audio>
+
+<div id="main">
+
+<div class="hero">
+<video autoplay muted loop playsinline>
+<source src="https://cdn.coverr.co/videos/coverr-desert.mp4">
+</video>
+<div class="overlay"></div>
+<div class="title">بابل</div>
+</div>
+
+<section>
+<h3>📜 نشأة بابل</h3>
+<div class="card">مدينة ولدت من الطين والماء.</div>
+</section>
+
+<section>
+<h3>👑 الملوك</h3>
+<div class="card">حمورابي واضع أول قانون في التاريخ.</div>
+</section>
+
+<section>
+<h3>⏳ الزمن</h3>
+<div class="timeline">
+<div class="event">السومريون</div>
+<div class="event">بابل</div>
+<div class="event">حمورابي</div>
+<div class="event">الزقورات</div>
+</div>
+</section>
+
+</div>
+
+<div id="modal">
+<div class="box">
+<h2 id="t"></h2>
+<p id="c"></p>
+<button onclick="closeM()">إغلاق</button>
+</div>
+</div>
+
+<script>
+
+/* ===== INTRO ===== */
+setTimeout(()=>{
+document.getElementById("intro").style.opacity=0;
+setTimeout(()=>{
+document.getElementById("intro").remove();
+document.getElementById("main").style.display="block";
+document.body.style.overflow="auto";
+},1000);
+},5000);
+
+/* ===== CARDS ===== */
+const obs=new IntersectionObserver(e=>{
+e.forEach(x=>x.isIntersecting && x.target.classList.add("show"));
+});
+document.querySelectorAll(".card").forEach(c=>obs.observe(c));
+
+/* ===== AUDIO ===== */
+let a=document.getElementById("audio");
+let btn=document.getElementById("audioBtn");
+
+document.body.addEventListener("click",()=>{
+a.play().catch(()=>{});
+},{once:true});
+
+btn.onclick=()=>{
+a.paused?a.play():a.pause();
+};
+
+/* ===== MODAL ===== */
+function openM(t,c){
+document.getElementById("t").innerText=t;
+document.getElementById("c").innerText=c;
+document.getElementById("modal").style.display="flex";
+document.body.style.overflow="hidden";
+}
+function closeM(){
+document.getElementById("modal").style.display="none";
+document.body.style.overflow="auto";
+}
+
+/* ===== RIVER (FIXED PERFORMANCE) ===== */
+const canvas=document.getElementById("river");
+const ctx=canvas.getContext("2d");
+
+function resize(){
+canvas.width=innerWidth;
+canvas.height=280;
+}
+resize();
+addEventListener("resize",resize);
+
+let t=0;
+
+function draw(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+let g=ctx.createLinearGradient(0,0,0,canvas.height);
+g.addColorStop(0,"rgba(120,220,255,0.2)");
+g.addColorStop(1,"rgba(0,20,50,0.9)");
+ctx.fillStyle=g;
+
+ctx.beginPath();
+
+for(let x=0;x<canvas.width;x+=2){
+let y=120+
+Math.sin(x*0.01+t)*20+
+Math.sin(x*0.005+t*1.2)*30;
+
+ctx.lineTo(x,y);
+}
+
+ctx.lineTo(canvas.width,canvas.height);
+ctx.lineTo(0,canvas.height);
+ctx.fill();
+
+t+=0.02;
+requestAnimationFrame(draw);
+}
+draw();
+
+/* ===== RAIN (OPTIMIZED) ===== */
+const r=document.getElementById("rain");
+const rctx=r.getContext("2d");
+
+function rs(){
+r.width=innerWidth;
+r.height=innerHeight;
+}
+rs();
+addEventListener("resize",rs);
+
+let drops=Array.from({length:120},()=>({
+x:Math.random()*innerWidth,
+y:Math.random()*innerHeight,
+l:Math.random()*12+5
+}));
+
+function rain(){
+rctx.clearRect(0,0,r.width,r.height);
+rctx.strokeStyle="rgba(180,220,255,0.25)";
+
+for(let d of drops){
+rctx.beginPath();
+rctx.moveTo(d.x,d.y);
+rctx.lineTo(d.x,d.y+d.l);
+rctx.stroke();
+
+d.y+=d.l;
+if(d.y>r.height){
+d.y=0;
+d.x=Math.random()*r.width;
+}
+}
+
+requestAnimationFrame(rain);
+}
+rain();
+
+/* ===== EVENTS ===== */
+document.querySelectorAll(".event").forEach(el=>{
+el.onclick=()=>openM(el.innerText,"معلومة عن " + el.innerText);
+});
+
+</script>
+
+</body>
+</html>

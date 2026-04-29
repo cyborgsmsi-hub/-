@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>بابل | بوابة عشتار وأمجاد الرافدين</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Cuneiform&family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    background: #0a0601;
+    color: #f7f2e0;
+    font-family: 'Cairo', 'Segoe UI', sans-serif;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+  }
+
+  /* Intro splash */
+  #intro {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: radial-gradient(circle at 30% 20%, #001a3a, #010005);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    backdrop-filter: blur(3px);
+    transition: opacity 1.2s cubic-bezier(0.23, 1, 0.32, 1);
+    overflow: hidden;
+  }
+
+  #intro::before {
+    content: '';
+    position: absolute;
+    width: 200%;
+    height: 200%;
+    background: repeating-linear-gradient(45deg, rgba(255,215,0,0.04) 0px, rgba(255,215,0,0.04) 3px, transparent 3px, transparent 12px);
+    animation: drift 25s linear infinite;
+  }
+
+  @keyframes drift {
+    0% { transform: translate(0,0); }
+    100% { transform: translate(-8%, -8%); }
+  }
+
+  #intro h1 {
+    font-size: clamp(3.5rem, 14vw, 6.5rem);
+    color: #ffdf80;
+    letter-spacing: 12px;
+    text-shadow: 0 0 20px #ffae00, 0 0 55px #b45f06;
+    animation: floatTitle 2.8s ease-in-out infinite, goldGlow 1.8s alternate infinite;
+    z-index: 2;
+    font-weight: 800;
+  }
+
+  @keyframes goldGlow {
+    from { text-shadow: 0 0 5px #e6b422; }
+    to { text-shadow: 0 0 35px #ff7e05, 0 0 12px #ffc107; }
+  }
+
+  @keyframes floatTitle {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-18px); }
+  }
+
+  #intro p {
+    max-width: 85%;
+    font-size: 1.25rem;
+    text-align: center;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(12px);
+    padding: 1rem 2rem;
+    border-radius: 60px;
+    margin-top: 1.8rem;
+    border: 1px solid rgba(255,215,0,0.5);
+    font-weight: 400;
+    line-height: 1.9;
+    z-index: 2;
+  }
+
+  @keyframes gateEntry {
+    0% { transform: scale(1); filter: blur(0px); opacity: 1; }
+    100% { transform: scale(1.4); filter: blur(14px); opacity: 0; }
+  }
+
+  /* أنهار ومطر */
+  #riverCanvas {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 280px;
+    z-index: 3;
+    pointer-events: none;
+    filter: drop-shadow(0 -6px 12px rgba(0,0,0,0.6));
+  }
+
+  #rainCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .fog-overlay {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 320px;
+    background: radial-gradient(ellipse at 50% 100%, rgba(200, 220, 255, 0.15), transparent 75%);
+    pointer-events: none;
+    z-index: 4;
+    mix-blend-mode: soft-light;
+    animation: fogDrift 18s infinite alternate;
+  }
+
+  @keyframes fogDrift {
+    0% { opacity: 0.3; transform: translateX(-6%); }
+    100% { opacity: 0.65; transform: translateX(6%); }
+  }
+
+  /* القسم الرئيسي */
+  #main {
+    display: none;
+    position: relative;
+    z-index: 5;
+    background: #050300e8;
+  }
+
+  /* هيرو بخلفية تفاعلية */
+  .hero {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    text-align: center;
+    overflow: hidden;
+    background: url('https://upload.wikimedia.org/wikipedia/commons/3/3f/Ishtar_or_Babylon_Gate.jpg') center/cover no-repeat;
+  }
+  /* الخلفية التفاعلية لبابل (بدون كلمة إيشانا) */
+  #babylonHeroCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+  #babylonInteractiveBG {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .hero video {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.3) contrast(1.2) saturate(0.7);
+    z-index: 0;
+  }
+  .hero .overlay-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 30%, #000000cc 90%);
+    z-index: 2;
+  }
+  .hero .title {
+    position: relative;
+    z-index: 10;
+    font-size: clamp(3rem, 14vw, 7rem);
+    color: #ffdf8c;
+    text-shadow: 0 0 25px #ff9800, 0 0 45px #b95f00;
+    letter-spacing: 0.12em;
+    animation: flamePulse 2s infinite alternate;
+    font-weight: 800;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(8px);
+    padding: 0.3em 1em;
+    border-radius: 60px;
+    display: inline-block;
+  }
+
+  @keyframes flamePulse {
+    0% { text-shadow: 0 0 8px #ffb347; }
+    100% { text-shadow: 0 0 40px #ff5e00, 0 0 15px #ffcc66; }
+  }
+
+  section {
+    padding: 5rem 2rem;
+    max-width: 1350px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(12px);
+    border-radius: 32px;
+    padding: 2rem 2.2rem;
+    margin: 1.8rem 0;
+    border: 1px solid rgba(218, 165, 32, 0.4);
+    transition: all 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    transform: translateY(45px);
+    opacity: 0;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+  }
+
+  .card.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .card:hover {
+    border-color: #ffcd74;
+    box-shadow: 0 20px 45px rgba(0,0,0,0.6), 0 0 20px rgba(255,215,0,0.25);
+    background: rgba(20, 12, 3, 0.85);
+  }
+
+  h3 {
+    font-size: 2.2rem;
+    color: #f3c550;
+    margin-bottom: 1.3rem;
+    border-right: 6px solid #ffc857;
+    padding-right: 1.2rem;
+    display: inline-block;
+    font-weight: 700;
+  }
+
+  /* حاوية النموذج ثلاثي الأبعاد لبوابة عشتار */
+  .ishtar-3d-section {
+    background: rgba(0, 0, 0, 0.6);
+    border-radius: 48px;
+    padding: 2rem 1rem 1rem 1rem;
+    margin: 3rem 0;
+    border: 1px solid rgba(255, 200, 80, 0.7);
+    backdrop-filter: blur(4px);
+    box-shadow: 0 0 25px rgba(255,200,50,0.2);
+  }
+  #ishtarCanvasContainer {
+    width: 100%;
+    height: 550px;
+    border-radius: 32px;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.8), 0 0 0 3px rgba(255,215,0,0.3);
+    margin: 1.5rem 0;
+    background: #020101;
+    cursor: grab;
+  }
+  #ishtarCanvasContainer:active {
+    cursor: grabbing;
+  }
+  .ishtar-caption {
+    text-align: center;
+    font-size: 1rem;
+    color: #ffeaac;
+    margin-top: 1rem;
+    font-weight: 500;
+    background: rgba(0,0,0,0.5);
+    display: inline-block;
+    width: auto;
+    padding: 0.6rem 1.8rem;
+    border-radius: 60px;
+    backdrop-filter: blur(4px);
+  }
+
+  /* الخط الزمني */
+  .timeline-container {
+    position: relative;
+    max-width: 1000px;
+    margin: 2rem auto;
+    padding: 1rem 0;
+  }
+
+  .timeline-line {
+    position: absolute;
+    right: 50%;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(to bottom, #f0b429, #a56b2f, #f0b429);
+    transform: translateX(50%);
+    box-shadow: 0 0 12px #ffb347;
+    z-index: 1;
+  }
+
+  .timeline-item {
+    position: relative;
+    display: flex;
+    justify-content: flex-start;
+    margin: 2rem 0;
+    cursor: pointer;
+    transition: all 0.3s;
+    opacity: 0;
+    transform: translateX(30px);
+    transition: all 0.6s ease;
+  }
+
+  .timeline-item.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .timeline-dot {
+    position: absolute;
+    right: 50%;
+    width: 22px;
+    height: 22px;
+    background: #ffcf4a;
+    border-radius: 50%;
+    transform: translateX(50%);
+    border: 2px solid #2b1e06;
+    box-shadow: 0 0 15px gold;
+    z-index: 2;
+  }
+
+  .timeline-content {
+    width: 45%;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(12px);
+    padding: 1.2rem 1.8rem;
+    border-radius: 28px;
+    border: 1px solid rgba(218, 165, 32, 0.6);
+    transition: 0.2s;
+  }
+
+  .timeline-item:nth-child(odd) .timeline-content {
+    margin-right: 5%;
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .timeline-item:nth-child(even) .timeline-content {
+    margin-left: 5%;
+    margin-right: auto;
+    text-align: right;
+  }
+
+  .timeline-content h4 {
+    color: #ffdb8e;
+    font-size: 1.5rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .timeline-content p {
+    color: #f3e5c9;
+    line-height: 1.6;
+  }
+
+  /* مودال متطور */
+  #modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.92);
+    backdrop-filter: blur(18px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 20000;
+    perspective: 1300px;
+  }
+
+  .modal-box {
+    background: #1a1207e6;
+    padding: 2rem 2rem 2rem 2rem;
+    border-radius: 50px;
+    max-width: 580px;
+    width: 90%;
+    text-align: center;
+    border: 2px solid #e7b42c;
+    box-shadow: 0 0 70px rgba(255, 200, 50, 0.6);
+    transform: scale(0.8) rotateX(10deg);
+    transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.2), opacity 0.3s;
+    opacity: 0;
+  }
+
+  .modal-box.open-anim {
+    transform: scale(1) rotateX(0deg);
+    opacity: 1;
+  }
+
+  #audioCtrl {
+    position: fixed;
+    bottom: 22px;
+    left: 22px;
+    z-index: 9999;
+    background: #2c2416dd;
+    backdrop-filter: blur(12px);
+    border: 1px solid #ffc857;
+    color: #ffecb3;
+    padding: 10px 22px;
+    border-radius: 60px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: 0.2s;
+  }
+  #audioCtrl:hover {
+    background: #ffcd74;
+    color: #1c1508;
+  }
+
+  /* خلفية مسمارية متحركة (ليست خلف الكلمة مباشرة بل في أرجاء الصفحة) */
+  .cuneiform-dynamic {
+    position: fixed;
+    bottom: 8%;
+    left: 2%;
+    font-size: 7rem;
+    font-family: 'Noto Sans Cuneiform', monospace;
+    color: rgba(255, 215, 130, 0.07);
+    pointer-events: none;
+    z-index: 1;
+    animation: floatCunei 18s infinite alternate ease-in-out;
+  }
+  .cuneiform-dynamic2 {
+    position: fixed;
+    top: 15%;
+    right: 3%;
+    font-size: 8rem;
+    font-family: 'Noto Sans Cuneiform', monospace;
+    color: rgba(255, 210, 100, 0.06);
+    pointer-events: none;
+    z-index: 1;
+    animation: floatCunei2 22s infinite alternate;
+    transform: rotate(6deg);
+  }
+  @keyframes floatCunei {
+    0% { transform: translate(0,0) rotate(-5deg); opacity: 0.04; }
+    100% { transform: translate(-20px, -30px) rotate(-2deg); opacity: 0.12; }
+  }
+  @keyframes floatCunei2 {
+    0% { transform: translate(0,0) rotate(6deg); opacity: 0.04; }
+    100% { transform: translate(25px, 20px) rotate(10deg); opacity: 0.1; }
+  }
+
+  /* تنسيقات استجابة */
+  @media (max-width: 850px) {
+    .timeline-line { right: 20px; transform: translateX(0); }
+    .timeline-dot { right: 20px; transform: translateX(0); }
+    .timeline-content { width: 80%; margin-right: 45px !important; margin-left: auto !important; }
+    .timeline-item:nth-child(odd) .timeline-content, .timeline-item:nth-child(even) .timeline-content {
+      margin-left: auto;
+      margin-right: 45px;
+    }
+    h3 { font-size: 1.7rem; }
+    #ishtarCanvasContainer { height: 380px; }
+  }
+  .credits {
+    text-align: center;
+    padding: 2rem;
+    color: #dbb152;
+    border-top: 1px solid rgba(255, 200, 100, 0.3);
+    margin-top: 2rem;
+    font-size: 0.9rem;
+  }
+  .detailed-text {
+    line-height: 1.9;
+    font-size: 1.05rem;
+  }
+  .instruction-note {
+    font-size: 0.85rem;
+    background: rgba(0,0,0,0.5);
+    border-radius: 50px;
+    padding: 0.2rem 1rem;
+    display: inline-block;
+  }
+</style>
+</head>
+<body>
+
+<div id="intro">
+  <h1>بــابــل</h1>
+  <p>مدينة الحضارات الأولى.. حيث ولد القانون، وارتفعت الزقورات، وتوّجت بوابة عشتار الأبدية بأزرار اللازورد والذهب 𒀭𒈨𒌍</p>
+</div>
+
+<canvas id="riverCanvas"></canvas>
+<canvas id="rainCanvas"></canvas>
+<div class="fog-overlay"></div>
+<div class="cuneiform-dynamic">𒆍𒀭𒊏𒆠</div>
+<div class="cuneiform-dynamic2">𒁀𒀊𒅋𒄿𒈠</div>
+
+<button id="audioCtrl">🎵 تفعيل الموسيقى الملحمية</button>
+<audio id="bgAudio" loop preload="auto">
+  <source src="https://cdn.pixabay.com/download/audio/2021/10/11/audio_93e40dec2.mp3?filename=mysterious-ancient-temple-12994.mp3" type="audio/mpeg">
+</audio>
+<audio id="gateFx" preload="auto">
+  <source src="https://cdn.pixabay.com/download/audio/2022/01/18/audio_8c37a876c.mp3?filename=magical-twist-6464.mp3" type="audio/mpeg">
+</audio>
+
+<div id="main">
+  <div class="hero">
+    <video autoplay muted loop playsinline poster="https://upload.wikimedia.org/wikipedia/commons/3/3f/Ishtar_or_Babylon_Gate.jpg">
+      <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" type="video/mp4">
+    </video>
+    <canvas id="babylonHeroCanvas"></canvas>
+    <canvas id="babylonInteractiveBG"></canvas>
+    <div class="overlay-glow"></div>
+    <div class="title">بابل الخالدة</div>
+  </div>
+
+  <section>
+    <h3>🏛️ نشأة أعجوبة العالم</h3>
+    <div class="card detailed-text">ولدت بابل من ماء الفرات وطين الخلود. في القرن الثامن عشر قبل الميلاد، تحولت من قرية صغيرة إلى أعظم مدينة في بلاد الرافدين. جسّدت البهاء المعماري، والفلك، وأول تشريع قانوني شامل. تحت رعاية الإله مردوخ، أصبحت بابل قلب العالم القديم النابض، جسراً بين سومر وأكاد وحضارات الأناضول.</div>
+  </section>
+
+  <section>
+    <h3>⚖️ حمورابي: واضع العدالة البشرية</h3>
+    <div class="card detailed-text">حمورابي العظيم (1792-1750 ق.م) نقش 282 مادة قانونية على مسلة ديوريت سوداء. تتضمن قوانين الزواج، التجارة، البناء، وحماية الأرامل والأيتام. جعلت بابل "دار الحق"، ومهدت قوانينه لأنظمة العدالة لقرون. نقش الخاتم البابلي كان "العين بالعين" لكن مع تفاصيل إنسانية فذة.</div>
+  </section>
+
+  <section>
+    <h3>💰 اقتصاد النهرين والفضة</h3>
+    <div class="card detailed-text">سوق بابل العالمية حيث التقت قوافل الهند وفينيقيا ومصر. استُخدمت الفضة كعملة معيارية، وطُوّرت عقود طينية مزودة بختم الملك. القنوات المائية حولت الأرض القاحلة إلى جنات نخيل، وصدر البابليون المنسوجات الصوفية، التمور، والجعة الذائعة الصيت. كانت الألواح المحاسبية أول دفاتر بشرية.</div>
+  </section>
+
+  <section>
+    <h3>🐉 بوابة عشتار - درة الهندسة الكلدانية</h3>
+    <div class="card detailed-text" style="margin-bottom:1.2rem;">
+      شيد الملك نبوخذ نصر الثاني بوابة عشتار حوالي 575 ق.م كمدخل مهيب للمدينة المقدسة. كانت مكسوة بالطوب المزجج باللازورد (الأزرق اللامع) وتم تزيينها بـ 120 أسداً وثيراناً وتنانين "موشحوشو" رمز الإله مردوخ. امتد ارتفاعها إلى 14 متراً، وتُعد اليوم أيقونة المتاحف بعد إعادة بنائها في برلين (متحف بيرغامون). الممر الموكبي (طريق المواكب) كان مرصوفاً بالحجر الجيري الأحمر والذهب، وخلال عيد أكيتو كان الملك يتقدم حاملاً تمثال مردوخ.
+    </div>
+    <div class="ishtar-3d-section">
+      <div id="ishtarCanvasContainer"></div>
+      <div class="ishtar-caption">✨ نموذج تفاعلي ثلاثي الأبعاد لبوابة عشتار ✨<br> اسحب (اسحب بالماوس أو اللمس) لتدوير البوابة وتكبيرها. خلف البوابة نقش مسماري "بابل" (𒆍𒀭𒊏𒆠).</div>
+    </div>
+    <div class="card detailed-text">
+      <strong>وصف معماري طويل:</strong> استُخدم ما يقارب 15 ألف طوبة زرقاء مزججة بدرجات اللازورد. كل حيوان يمثل قوة الآلهة: الأسد يرمز لعشتار، الثور لعداد إله العواصف، والتنين المقدس للمردوخ. يبلغ طول الممر الموكبي 800 متر، وكانت الجدران على الجانبين مزينة بنقوش بارزة. إعادة الإعمار الحالية في متحف برلين تظهر 18 مترًا فقط من البوابة الأصلية. اكتشفها عالم الآثار روبرت كولديفي بين 1899-1917. تعد البوابة تحفة في استخدام القوالب الزجاجية وتقنية الحرق بدرجات حرارة عالية غير مسبوقة.
+    </div>
+  </section>
+
+  <section>
+    <h3>🔭 علوم الكلدان: الفلك والجبر</h3>
+    <div class="card detailed-text">البابليون قسّموا الدائرة إلى 360 درجة وقدّروا حركة الكواكب بدقة! استخدموا النظام الستيني الذي نعتمده في الزمن والزوايا. اكتشفوا دورات القمر، تنبأوا بالخسوفات، ونقشوا الألواح الفلكية في سلسلة "إنوما أنو إنليل". حلوا معادلات تربيعية قبل الإغريق بقرون، وأسسوا علم التنجيم الفردي.</div>
+  </section>
+
+  <section>
+    <h3>🏺 الحياة اليومية في بابل العظيمة</h3>
+    <div class="card detailed-text">تعددت الطبقات: الملوك والكهنة، الأغنياء (التامكارو)، الحرفيون والعبيد. كانت المدارس "إيدوبا" تعلّم الكتابة المسمارية والرياضيات. كانت الموسيقى بالقيثارة والطبول ترافق الأعياد، والبيوت الطينية تحتوي فناء داخلي. اخترع البابليون الصابون والعطور والمراهم، واستخدموا الأعشاب كالزعتر والعسل للعلاج.</div>
+  </section>
+
+  <section>
+    <h3>🕋 أعمدة الزمن: قصة إمبراطورية</h3>
+    <div class="timeline-container">
+      <div class="timeline-line"></div>
+      <div class="timeline-item" data-key="السومريون"><div class="timeline-dot"></div><div class="timeline-content"><h4>السومريون (3500 ق.م)</h4><p>اختراع الكتابة، المدن الأولى، أساس النهضة البابلية.</p></div></div>
+      <div class="timeline-item" data-key="بابل القديمة"><div class="timeline-dot"></div><div class="timeline-content"><h4>الدولة البابلية القديمة</h4><p>صعود حمورابي وتوحيد القبائل، ازدهار غير مسبوق.</p></div></div>
+      <div class="timeline-item" data-key="حمورابي"><div class="timeline-dot"></div><div class="timeline-content"><h4>حمورابي العظيم</h4><p>مسلة القوانين وإرساء العدالة وأول "دولة قانون".</p></div></div>
+      <div class="timeline-item" data-key="الزقورات"><div class="timeline-dot"></div><div class="timeline-content"><h4>عمارة الزقورات</h4><p>أبراج المعابد لتلامس السماء، زقورة إيتيمينانكي (برج بابل الأسطوري)</p></div></div>
+      <div class="timeline-item" data-key="سقوط بابل القديمة"><div class="timeline-dot"></div><div class="timeline-content"><h4>سقوط الدولة القديمة (1595 ق.م)</h4><p>غزو الحيثيين أول ضربة، لكن التراث بقي.</p></div></div>
+      <div class="timeline-item" data-key="الإمبراطورية البابلية الجديدة"><div class="timeline-dot"></div><div class="timeline-content"><h4>النهضة الكلدانية (626 ق.م)</h4><p>نهضة قومية بابلية، استعادة الأمجاد.</p></div></div>
+      <div class="timeline-item" data-key="نبوخذ نصر"><div class="timeline-dot"></div><div class="timeline-content"><h4>نبوخذ نصر الثاني</h4><p>باني الحدائق المعلقة وبوابة عشتار، فاتح أورشليم ومجدّد الأسوار.</p></div></div>
+      <div class="timeline-item" data-key="سقوط بابل أمام الفرس"><div class="timeline-dot"></div><div class="timeline-content"><h4>قورش الكبير (539 ق.م)</h4><p>دخول الفرس سلمياً، نهاية الاستقلال لكن الإرث الحضاري انتشر عالمياً.</p></div></div>
+    </div>
+  </section>
+  <div class="credits">✨ مستوحى من بوابة عشتار وألواح الطين السومرية | تصميم: المهندس بهاء أسامة | خلدوا التاريخ ✨<br> 𒀭𒀀𒉌𒈨𒌍 𒀭𒈨𒌍𒐖</div>
+</div>
+
+<div id="modal"><div class="modal-box"><h2 id="modalTitle"></h2><p id="modalDesc"></p><button id="closeModalBtn">أغلق بوابة الأسرار</button></div></div>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
+    }
+  }
+</script>
+
+<script>
+  (function(){
+    // intro and audio
+    const introDiv = document.getElementById('intro');
+    const mainDiv = document.getElementById('main');
+    const gateAudio = document.getElementById('gateFx');
+    const bgAudio = document.getElementById('bgAudio');
+    const audioBtn = document.getElementById('audioCtrl');
+    let audioAllowed = false;
+    function enableAudio() { if(!audioAllowed) { bgAudio.play().catch(()=>{}); audioAllowed=true; audioBtn.innerHTML='🔊 إيقاف الموسيقى'; } document.removeEventListener('click',enableAudio); document.removeEventListener('touchstart',enableAudio); }
+    document.addEventListener('click',enableAudio);
+    document.addEventListener('touchstart',enableAudio);
+    audioBtn.addEventListener('click',(e)=>{ e.stopPropagation(); if(!bgAudio.paused){ bgAudio.pause(); audioBtn.innerHTML='🎵 تفعيل الموسيقى'; } else { bgAudio.play().catch(()=>{}); audioBtn.innerHTML='🔊 إيقاف الموسيقى'; } });
+    setTimeout(()=>{ gateAudio.play().catch(e=>console.log); introDiv.style.animation="gateEntry 1.2s forwards"; setTimeout(()=>{ introDiv.style.opacity="0"; setTimeout(()=>{ introDiv.style.display="none"; mainDiv.style.display="block"; document.body.style.overflow="auto"; initIshtar3D(); initBabylonInteractiveBackground(); },200); },300); },5200);
+
+    // نهر الفرات
+    const riverCanvas = document.getElementById('riverCanvas');
+    const riverCtx = riverCanvas.getContext('2d');
+    let timeFlow = 0;
+    function resizeRiver(){ riverCanvas.width=window.innerWidth; riverCanvas.height=280; }
+    window.addEventListener('resize',resizeRiver);
+    resizeRiver();
+    function drawRiver(){
+      if(!riverCtx) return;
+      const w=riverCanvas.width, h=riverCanvas.height;
+      riverCtx.clearRect(0,0,w,h);
+      let grad = riverCtx.createLinearGradient(0,0,0,h);
+      grad.addColorStop(0,'rgba(40, 105, 145, 0.55)');
+      grad.addColorStop(0.7,'rgba(15, 50, 90, 0.8)');
+      riverCtx.fillStyle=grad;
+      riverCtx.beginPath();
+      for(let x=0;x<=w;x+=2){
+        let y1=65+Math.sin(x*0.012+timeFlow)*11;
+        let y2=Math.sin(x*0.009+timeFlow*1.3)*16;
+        let y=80+y1+y2;
+        riverCtx.lineTo(x,y);
+      }
+      riverCtx.lineTo(w,h); riverCtx.lineTo(0,h); riverCtx.fill();
+      timeFlow+=0.018;
+      requestAnimationFrame(drawRiver);
+    }
+    drawRiver();
+
+    // مطر
+    const rainCanvas = document.getElementById('rainCanvas'), rainCtx=rainCanvas.getContext('2d');
+    let rainDrops=[];
+    function resizeRain(){ rainCanvas.width=window.innerWidth; rainCanvas.height=window.innerHeight; rainDrops=[]; for(let i=0;i<260;i++) rainDrops.push({x:Math.random()*rainCanvas.width, y:Math.random()*rainCanvas.height, len:6+Math.random()*12, speed:5+Math.random()*9}); }
+    window.addEventListener('resize',resizeRain);
+    resizeRain();
+    function drawRain(){ if(!rainCtx)return; rainCtx.clearRect(0,0,rainCanvas.width,rainCanvas.height); rainCtx.strokeStyle='rgba(180,210,245,0.3)'; rainCtx.lineWidth=1; for(let d of rainDrops){ rainCtx.beginPath(); rainCtx.moveTo(d.x,d.y); rainCtx.lineTo(d.x,d.y+d.len); rainCtx.stroke(); d.y+=d.speed; if(d.y>rainCanvas.height){ d.y=-20; d.x=Math.random()*rainCanvas.width; } } requestAnimationFrame(drawRain); }
+    drawRain();
+
+    // تفعيل البطاقات والخط الزمني
+    const cards=document.querySelectorAll('.card'), timelineItems=document.querySelectorAll('.timeline-item');
+    const obs=new IntersectionObserver((entries)=>{ entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('show'); }) },{threshold:0.2});
+    cards.forEach(c=>obs.observe(c));
+    const timeObs=new IntersectionObserver((entries)=>{ entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); }) },{threshold:0.3});
+    timelineItems.forEach(i=>timeObs.observe(i));
+
+    // Modal بيانات الأحداث
+    const modal=document.getElementById('modal'), modalTitle=document.getElementById('modalTitle'), modalDesc=document.getElementById('modalDesc'), closeModal=document.getElementById('closeModalBtn');
+    const events={
+      'السومريون':{title:'السومريون: بذور الحضارة',desc:'أسسوا الكتابة المسمارية، اختراع العجلة، ملحمة كلكامش الخالدة.'},
+      'بابل القديمة':{title:'قيام بابل القديمة',desc:'قامت على يد العموريون، أصبحت عاصمة للشرق الأدنى بفضل حمورابي.'},
+      'حمورابي':{title:'حمورابي واضع شريعة العدالة',desc:'مسلة القوانين 282 مادة، حقوق الإنسان والمرأة، أساس القانون الوضعي.'},
+      'الزقورات':{title:'سلالم الآلهة',desc:'أبراج معابد ضخمة، "برج بابل" يرمز لتواصل السماء والأرض.'},
+      'سقوط بابل القديمة':{title:'انهيار بابل الأولى',desc:'الحيثيون ينهون العصر البابلي القديم، بداية عصور انتقالية.'},
+      'الإمبراطورية البابلية الجديدة':{title:'الكلدانيون',desc:'إعادة بناء بابل أعظم مما كانت، نهضة شاملة.'},
+      'نبوخذ نصر':{title:'نبوخذ نصر الثاني (604-562 ق.م)',desc:'مجدّد بابل، باني الحدائق المعلقة، الفاتح العظيم.'},
+      'سقوط بابل أمام الفرس':{title:'الفتح الأخميني',desc:'دخول قورش عام 539 ق.م، نهاية الحكم المستقل ولكن الثقافة البابلية بقيت ملهمة.'}
+    };
+    function openModal(key){ let d=events[key]; if(!d) return; modalTitle.innerText=d.title; modalDesc.innerText=d.desc; modal.style.display='flex'; let box=modal.querySelector('.modal-box'); box.classList.remove('open-anim'); void box.offsetWidth; box.classList.add('open-anim'); gateAudio.currentTime=0; gateAudio.play().catch(()=>{}); }
+    closeModal.addEventListener('click',()=>modal.style.display='none');
+    modal.addEventListener('click',(e)=>{ if(e.target===modal) modal.style.display='none'; });
+    document.addEventListener('keydown', (e) => { if(e.key === 'Escape' && modal.style.display === 'flex') modal.style.display='none'; });
+    document.querySelectorAll('.timeline-item').forEach(el=>{ let key=el.getAttribute('data-key'); if(key){ el.addEventListener('click',()=>{ openModal(key); el.classList.add('active'); setTimeout(()=>el.classList.remove('active'),400); }); } });
+
+    // --- خلفية تفاعلية لكلمة بابل (بدون إيشانا) ---
+    function initBabylonInteractiveBackground() {
+      const canvas = document.getElementById('babylonInteractiveBG');
+      if(!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width, height;
+      let particles = [];
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+        initParticles();
+      }
+      function initParticles() {
+        particles = [];
+        const count = Math.min(180, Math.floor(width * height / 7000));
+        for(let i=0;i<count;i++) {
+          particles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            size: 2 + Math.random() * 5,
+            speedX: (Math.random() - 0.5) * 0.3,
+            speedY: 0.2 + Math.random() * 0.6,
+            symbol: ['𒀭','𒈨','𒌍','𒆍','𒀊','𒅋','𒆠'][Math.floor(Math.random()*7)],
+            alpha: 0.2 + Math.random() * 0.4,
+            life: 1
+          });
+        }
+      }
+      function draw() {
+        if(!ctx) return;
+        ctx.clearRect(0,0,width,height);
+        ctx.font = `24px "Noto Sans Cuneiform", monospace`;
+        ctx.shadowBlur = 0;
+        for(let p of particles) {
+          ctx.globalAlpha = p.alpha * 0.45;
+          ctx.fillStyle = `rgba(255, 215, 120, ${0.3 + Math.sin(Date.now()*0.001 + p.x)*0.1})`;
+          ctx.fillText(p.symbol, p.x, p.y);
+          p.x += p.speedX;
+          p.y += p.speedY;
+          if(p.y > height + 30) p.y = -30;
+          if(p.x < -50) p.x = width+30;
+          if(p.x > width+50) p.x = -30;
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(draw);
+      }
+        window.addEventListener('resize', () => { resize(); });
+      resize();
+      draw();
+    }
+
+    async function initBabylonHero3D(){
+      const canvas = document.getElementById('babylonHeroCanvas');
+      if(!canvas) return;
+      const { Scene, PerspectiveCamera, WebGLRenderer, Mesh, MeshPhysicalMaterial, BoxGeometry, PlaneGeometry, CylinderGeometry, SphereGeometry, AmbientLight, DirectionalLight, CanvasTexture, Group, Color } = await import('https://unpkg.com/three@0.128.0/build/three.module.js');
+      const scene = new Scene();
+      scene.background = new Color(0x000000);
+      const camera = new PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.set(0, 1.8, 4);
+      const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const ambient = new AmbientLight(0xffffff, 0.55);
+      scene.add(ambient);
+      const key = new DirectionalLight(0xffefc4, 1.0);
+      key.position.set(4, 5, 5);
+      scene.add(key);
+      const fill = new DirectionalLight(0x7ea6ff, 0.45);
+      fill.position.set(-4, 2, 4);
+      scene.add(fill);
+      const rim = new DirectionalLight(0xa05b2f, 0.25);
+      rim.position.set(0, 3, -5);
+      scene.add(rim);
+
+      // Babylon 3D sign
+      const signCanvas = document.createElement('canvas');
+      signCanvas.width = 2048;
+      signCanvas.height = 1024;
+      const signCtx = signCanvas.getContext('2d');
+      signCtx.fillStyle = '#050406';
+      signCtx.fillRect(0, 0, signCanvas.width, signCanvas.height);
+      signCtx.fillStyle = '#f9e2a5';
+      signCtx.font = 'bold 260px Cairo';
+      signCtx.textAlign = 'center';
+      signCtx.textBaseline = 'middle';
+      signCtx.strokeStyle = '#b98d24';
+      signCtx.lineWidth = 18;
+      signCtx.strokeText('بابل', signCanvas.width / 2, signCanvas.height / 2 + 20);
+      signCtx.fillText('بابل', signCanvas.width / 2, signCanvas.height / 2 + 20);
+      const signTexture = new CanvasTexture(signCanvas);
+      const signFront = new Mesh(new PlaneGeometry(3.8, 1.3), new MeshPhysicalMaterial({ map: signTexture, roughness: 0.42, metalness: 0.05, clearcoat: 0.4, clearcoatRoughness: 0.15 }));
+      signFront.position.set(0, 1.3, 0.05);
+      const signBack = new Mesh(new PlaneGeometry(3.8, 1.3), new MeshPhysicalMaterial({ color: 0x080706, roughness: 0.92, metalness: 0.02 }));
+      signBack.position.set(0, 1.3, -0.05);
+      const signGroup = new Group();
+      signGroup.add(signFront, signBack);
+      const side = new Mesh(new BoxGeometry(3.8, 1.3, 0.1), new MeshPhysicalMaterial({ color: 0x2d240f, roughness: 0.9, metalness: 0.1 }));
+      side.position.set(0, 1.3, -0.05);
+      signGroup.add(side);
+      scene.add(signGroup);
+
+      // Stepped ziggurat
+      const ziggurat = new Group();
+      const ziggMat = new MeshPhysicalMaterial({ color: 0x7f5f3b, roughness: 0.82, metalness: 0.03 });
+      for(let i=0;i<4;i++){
+        const size = 2.8 - i*0.6;
+        const layer = new Mesh(new BoxGeometry(size, 0.35, size), ziggMat);
+        layer.position.y = 0.175 + i * 0.35;
+        ziggurat.add(layer);
+      }
+      ziggurat.position.set(0, -0.7, -1.5);
+      scene.add(ziggurat);
+
+      // Babylon gate
+      const gateMat = new MeshPhysicalMaterial({ color: 0x2d4d8d, roughness: 0.35, metalness: 0.25, clearcoat: 0.22 });
+      const gate = new Group();
+      const leftPillar = new Mesh(new BoxGeometry(0.4, 1.8, 0.4), gateMat);
+      leftPillar.position.set(-1.1, 0.9, 0.6);
+      const rightPillar = leftPillar.clone();
+      rightPillar.position.x = 1.1;
+      const lintel = new Mesh(new BoxGeometry(2.4, 0.35, 0.4), gateMat);
+      lintel.position.set(0, 1.75, 0.6);
+      gate.add(leftPillar, rightPillar, lintel);
+      scene.add(gate);
+
+      // Cuneiform tablet detail
+      const tabletCanvas = document.createElement('canvas');
+      tabletCanvas.width = 512;
+      tabletCanvas.height = 512;
+      const tabletCtx = tabletCanvas.getContext('2d');
+      tabletCtx.fillStyle = '#aa8d63';
+      tabletCtx.fillRect(0, 0, 512, 512);
+      tabletCtx.fillStyle = '#5b3a1b';
+      tabletCtx.font = '26px Cairo';
+      tabletCtx.textAlign = 'center';
+      tabletCtx.textBaseline = 'middle';
+      for(let r=0;r<5;r++){
+        tabletCtx.fillText('𒈬𒄑𒆠𒈨', 256, 90 + r * 80);
+      }
+      const tabletTexture = new CanvasTexture(tabletCanvas);
+      const tablet = new Mesh(new BoxGeometry(0.5, 0.75, 0.12), new MeshPhysicalMaterial({ color: 0xb28f6d, roughness: 0.78, metalness: 0.03 }));
+      const tabletFace = new Mesh(new PlaneGeometry(0.45, 0.7), new MeshPhysicalMaterial({ map: tabletTexture, roughness: 0.85, metalness: 0.02 }));
+      tabletFace.position.set(0, 0, 0.066);
+      tablet.add(tabletFace);
+      tablet.position.set(-1.6, 0.35, -0.2);
+      tablet.rotation.set(0, 0.16, 0);
+      scene.add(tablet);
+
+      const floor = new Mesh(new PlaneGeometry(20, 20), new MeshPhysicalMaterial({ color: 0x090705, roughness: 0.95, metalness: 0.04 }));
+      floor.rotation.x = -Math.PI/2;
+      floor.position.y = -1.0;
+      scene.add(floor);
+
+      function animate(){
+        requestAnimationFrame(animate);
+        signGroup.rotation.y += 0.0028;
+        gate.rotation.y += 0.0022;
+        ziggurat.rotation.y += 0.0016;
+        renderer.render(scene, camera);
+      }
+      animate();
+      window.addEventListener('resize', ()=>{
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    }
+
+    // Three.js Ishtar Gate (نموذج تفاعلي محسن)
+    async function initIshtar3D(){
+      const container = document.getElementById('ishtarCanvasContainer');
+      if(!container) return;
+      const { Scene, PerspectiveCamera, WebGLRenderer, BoxGeometry, MeshStandardMaterial, Mesh, Group, PointLight, AmbientLight, DirectionalLight, PlaneGeometry, CanvasTexture, CylinderGeometry, SphereGeometry, DoubleSide, Color, FogExp2 } = await import('https://unpkg.com/three@0.128.0/build/three.module.js');
+      const { OrbitControls } = await import('https://unpkg.com/three@0.128.0/examples/jsm/controls/OrbitControls.js');
+      const scene = new Scene();
+      scene.background = new Color(0x030201);
+      scene.fog = new FogExp2(0x030201, 0.008);
+      const camera = new PerspectiveCamera(42, container.clientWidth/container.clientHeight, 0.1, 1000);
+      camera.position.set(5.8, 4.2, 7.5);
+      camera.lookAt(0, 2, 0);
+      const renderer = new WebGLRenderer({ antialias: true });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.autoRotate = true;
+      controls.autoRotateSpeed = 0.65;
+      controls.enableZoom = true;
+      controls.enablePan = true;
+      controls.target.set(0, 2.2, 0);
+      
+      const ambient = new AmbientLight(0x404060);
+      scene.add(ambient);
+      const mainLight = new DirectionalLight(0xffd89c, 1.3);
+      mainLight.position.set(5, 10, 6);
+      mainLight.castShadow = true;
+      scene.add(mainLight);
+      const fillLight = new PointLight(0x886644, 0.7);
+      fillLight.position.set(-2, 3, 4);
+      scene.add(fillLight);
+      const backLight = new PointLight(0x3366aa, 0.5);
+      backLight.position.set(0, 3, -5);
+      scene.add(backLight);
+      
+      const groundPlane = new Mesh(new PlaneGeometry(13, 12), new MeshStandardMaterial({ color: 0x3a2a1a, roughness: 0.7, metalness: 0.1 }));
+      groundPlane.rotation.x = -Math.PI/2;
+      groundPlane.position.y = -0.65;
+      groundPlane.receiveShadow = true;
+      scene.add(groundPlane);
+      
+      const GateGroup = new Group();
+      const blueMat = new MeshStandardMaterial({ color: 0x1e6a9f, emissive: 0x052a44, roughness: 0.3, metalness: 0.7 });
+      const goldMat = new MeshStandardMaterial({ color: 0xdaa520, emissive: 0x442200, metalness: 0.85 });
+      const leftTower = new Mesh(new BoxGeometry(2.2, 4.5, 1.6), blueMat);
+      leftTower.position.set(-2.3, 1.4, 0);
+      leftTower.castShadow = true;
+      const rightTower = new Mesh(new BoxGeometry(2.2, 4.5, 1.6), blueMat);
+      rightTower.position.set(2.3, 1.4, 0);
+      rightTower.castShadow = true;
+      const archLintel = new Mesh(new BoxGeometry(3.6, 0.75, 1.6), goldMat);
+      archLintel.position.set(0, 3.7, 0);
+      const archPillars = new Mesh(new BoxGeometry(0.9, 2.8, 1.3), goldMat);
+      archPillars.position.set(-1.4, 1.3, 0);
+      const archPillarR = new Mesh(new BoxGeometry(0.9, 2.8, 1.3), goldMat);
+      archPillarR.position.set(1.4, 1.3, 0);
+      GateGroup.add(leftTower, rightTower, archLintel, archPillars, archPillarR);
+      
+      for(let i=-2.2;i<=2.2;i+=0.9){
+        const brick = new Mesh(new BoxGeometry(0.45, 0.2, 0.35), goldMat);
+        brick.position.set(i, 2.0, 0.9);
+        GateGroup.add(brick);
+        const brick2 = new Mesh(new BoxGeometry(0.45, 0.2, 0.35), goldMat);
+        brick2.position.set(i, 3.2, 0.9);
+        GateGroup.add(brick2);
+      }
+      const dragonGeom = new CylinderGeometry(0.55,0.65,1.3,6);
+      const dragonMat = new MeshStandardMaterial({ color: 0xb87c2e, emissive:0x3a1f00 });
+      const leftDragon = new Mesh(dragonGeom, dragonMat);
+      leftDragon.position.set(-2.7, 0.6, 1.0);
+      const rightDragon = new Mesh(dragonGeom, dragonMat);
+      rightDragon.position.set(2.7, 0.6, 1.0);
+      GateGroup.add(leftDragon, rightDragon);
+      
+      for(let x=-2.8;x<=2.9;x+=0.9){
+        const merlon = new Mesh(new BoxGeometry(0.55,0.55,0.9), goldMat);
+        merlon.position.set(x, 4.3, 0.5);
+        GateGroup.add(merlon);
+      }
+      scene.add(GateGroup);
+      
+      // نقش مسماري خلف البوابة
+      const cuneiformCanvas = document.createElement('canvas');
+      cuneiformCanvas.width = 512;
+      cuneiformCanvas.height = 512;
+      const ctxC = cuneiformCanvas.getContext('2d');
+      ctxC.fillStyle = '#071a2a';
+      ctxC.fillRect(0,0,512,512);
+      ctxC.font = '72px "Noto Sans Cuneiform"';
+      ctxC.fillStyle = '#ecc96e';
+      ctxC.textAlign = 'center';
+      ctxC.fillText('𒆍𒀭𒊏𒆠', 256, 280);
+      ctxC.font = '26px Cairo';
+      ctxC.fillStyle = '#e6c384';
+      ctxC.fillText('بوابة الآلهة - بابل', 256, 400);
+      const backTexture = new CanvasTexture(cuneiformCanvas);
+      const backStela = new Mesh(new PlaneGeometry(2.9, 2.9), new MeshStandardMaterial({ map: backTexture, side: DoubleSide, emissive:0x221c0a }));
+      backStela.position.set(0, 1.7, -2.2);
+      scene.add(backStela);
+      
+      const starMat = new MeshStandardMaterial({ color:0xffaa55, emissive:0xff4411 });
+      for(let i=0;i<200;i++){
+        const star = new Mesh(new SphereGeometry(0.045,4,4), starMat);
+        star.position.set((Math.random()-0.5)*9, Math.random()*5.5, (Math.random()-0.5)*8-2.5);
+        scene.add(star);
+      }
+      function animate(){ requestAnimationFrame(animate); controls.update(); renderer.render(scene,camera); }
+      animate();
+      window.addEventListener('resize',()=>{ camera.aspect=container.clientWidth/container.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(container.clientWidth, container.clientHeight); });
+    }
+    window.initIshtar3D = initIshtar3D;
+    if(mainDiv.style.display === 'block') { initBabylonHero3D(); initIshtar3D(); initBabylonInteractiveBackground(); }
+    else { const checkMain = setInterval(()=>{ if(mainDiv.style.display === 'block'){ clearInterval(checkMain); initBabylonHero3D(); initIshtar3D(); initBabylonInteractiveBackground(); } },300); }
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بابل | Cinematic AAA+</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Cuneiform&display=swap" rel="stylesheet">
+
+<style>
+/* ===== CSS VARIABLES (PRO PRACTICE) ===== */
+:root {
+  --primary-gold: #ffd700;
+  --gold-glow: rgba(255, 215, 0, 0.5);
+  --gold-glow-strong: rgba(255, 215, 0, 0.8);
+  --bg-dark: #000;
+  --text-light: #e8d5b7;
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --font-main: Georgia, serif;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:var(--font-main);}
+body{background:var(--bg-dark);color:#fff;overflow:hidden;}
+
+/* ===== INTRO - ISHTAR GATE ===== */
+#intro{
+  position:fixed;inset:0;
+  z-index:99999;
+  background:linear-gradient(135deg, #001a4d 0%, #003d99 25%, #1a1a2e 50%, #003d99 75%, #001a4d 100%);
+  background-size:400% 400%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  animation:ishtar 8s ease infinite;
+  box-shadow:inset 0 0 100px var(--gold-glow);
+  overflow:hidden;
+  transition: opacity 1.2s ease, transform 1.2s ease;
+}
+
+@keyframes ishtar {
+  0% { background-position:0% 50%; }
+  50% { background-position:100% 50%; }
+  100% { background-position:0% 50%; }
+}
+
+#intro::before {
+  content:'';
+  position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 20% 50%, rgba(255,215,0,0.15) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(65,105,225,0.1) 0%, transparent 50%);
+  z-index:1;
+  pointer-events:none;
+}
+
+#intro h1{
+  font-size: clamp(60px, 10vw, 120px); /* Responsive Typography */
+  color:var(--primary-gold);
+  letter-spacing:12px;
+  animation:glow 2s infinite alternate, floatTitle 4s ease-in-out infinite;
+  text-shadow:0 0 20px var(--gold-glow-strong), 0 0 40px rgba(255,165,0,0.5);
+  z-index:2;
+  position:relative;
+}
+
+@keyframes floatTitle {
+  0%, 100% { transform:translateY(0px); }
+  50% { transform:translateY(-20px); }
+}
+
+.gate-entry {
+  animation: gateEntryAnim 1s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes gateEntryAnim {
+  0% { transform: scale(1) rotateZ(0deg); filter: blur(0px); opacity: 1; }
+  100% { transform: scale(1.3) rotateZ(5deg); filter: blur(8px) brightness(1.5); opacity: 0; }
+}
+
+@keyframes glow{
+  from{filter:drop-shadow(0 0 10px orange);}
+  to{filter:drop-shadow(0 0 50px red);}
+}
+
+#intro p{
+  max-width:600px;
+  text-align:center;
+  margin-top:20px;
+  opacity:.8;
+  line-height:1.8;
+  z-index:2;
+  position:relative;
+  color:var(--text-light);
+  text-shadow:0 0 10px var(--gold-glow);
+  padding: 0 20px;
+}
+
+.skip-btn {
+  position: absolute;
+  bottom: 40px;
+  right: 40px;
+  z-index: 10;
+  background: var(--glass-bg);
+  border: 1px solid var(--primary-gold);
+  color: var(--primary-gold);
+  padding: 10px 20px;
+  border-radius: 30px;
+  cursor: pointer;
+  backdrop-filter: blur(5px);
+  transition: all 0.3s ease;
+}
+
+.skip-btn:hover {
+  background: var(--primary-gold);
+  color: #000;
+}
+
+/* ===== RIVER & CANVAS ===== */
+#river{
+  position:absolute; bottom:0; left:0;
+  width:100%; height:280px;
+  filter:blur(0.2px) contrast(1.2);
+}
+
+#fog{
+  position:absolute; bottom:0; left:0;
+  width:100%; height:280px;
+  background:radial-gradient(circle at 50% 30%, rgba(255,255,255,0.08), transparent 70%);
+  pointer-events:none;
+  mix-blend-mode:screen;
+  animation: fogMove 10s infinite linear;
+}
+
+@keyframes fogMove {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+#rain{
+  position:fixed; top:0;left:0;
+  width:100%;height:100%;
+  pointer-events:none;
+  z-index: 99; /* Behind Modals but above content */
+}
+
+/* ===== MAIN CONTENT ===== */
+#main{display:none;overflow-x:hidden;}
+
+.hero{
+  height:100vh;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}
+
+.hero video{
+  position:absolute;
+  width:100%;height:100%;
+  object-fit:cover;
+  filter:brightness(.3);
+  z-index:-2;
+}
+
+.overlay{
+  position:absolute;inset:0;
+  background:radial-gradient(circle,transparent,black 90%);
+}
+
+.title{
+  font-size:clamp(80px, 15vw, 150px);
+  color:var(--primary-gold);
+  animation:fire 1.5s infinite alternate;
+}
+
+@keyframes fire{
+  from{text-shadow:0 0 15px orange;}
+  to{text-shadow:0 0 45px red;}
+}
+
+section{padding:100px 5%; max-width: 1200px; margin: 0 auto;}
+
+/* Glassmorphism Cards */
+.card, .timeline-content {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px); /* Modern blur effect */
+  -webkit-backdrop-filter: blur(12px);
+  padding: 30px;
+  border-radius: 15px;
+  margin: 20px 0;
+  transform: translateY(40px);
+  opacity: 0;
+  transition: transform 0.8s ease, opacity 0.8s ease;
+  border: 1px solid var(--glass-border);
+  line-height: 1.9;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+}
+
+.card.show{transform:translateY(0);opacity:1;}
+
+h3{color:var(--primary-gold);font-size: clamp(24px, 4vw, 32px); margin-bottom: 15px;}
+
+/* ===== TIMELINE ===== */
+.timeline-container {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 40px 0; position: relative;
+}
+
+.timeline-line {
+  position: absolute; left: 50%; top: 0; bottom: 0; width: 4px;
+  background: linear-gradient(to bottom, var(--primary-gold), #003d99);
+  transform: translateX(-50%); z-index: 1;
+}
+
+.timeline-item {
+  position: relative; width: 100%; max-width: 600px;
+  margin: 25px 0; display: flex; align-items: center;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.timeline-item:hover { transform: scale(1.03); }
+
+.timeline-dot {
+  width: 24px; height: 24px;
+  background: var(--primary-gold);
+  border-radius: 50%; border: 4px solid var(--bg-dark);
+  position: absolute; left: 50%; transform: translateX(-50%);
+  z-index: 2; transition: all 0.3s ease;
+}
+
+.timeline-item:hover .timeline-dot {
+  background: #fff; box-shadow: 0 0 20px var(--primary-gold);
+}
+
+.timeline-content {
+  margin-left: auto; margin-right: 50%; width: calc(50% - 40px);
+}
+
+.timeline-item:nth-child(even) .timeline-content {
+  margin-right: auto; margin-left: 50%;
+}
+
+.timeline-item.active { animation: timelinePulse 0.8s ease-in-out; }
+
+@keyframes timelinePulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.08); filter: brightness(1.2); }
+  100% { transform: scale(1); }
+}
+
+.timeline-content h4 { color: var(--primary-gold); margin-bottom: 10px; font-size: 20px; }
+.timeline-content p { color: var(--text-light); line-height: 1.6; margin: 0; }
+
+/* ===== MODAL & CONTROLS ===== */
+.control-btn {
+  position:fixed; top:20px; z-index:999;
+  padding:10px 20px; background:var(--glass-bg); 
+  border: 1px solid var(--primary-gold); color: var(--primary-gold);
+  cursor:pointer; font-weight:bold; border-radius: 30px;
+  backdrop-filter: blur(5px); transition: all 0.3s ease;
+}
+.control-btn:hover { background: var(--primary-gold); color: var(--bg-dark); }
+#audioBtn { left: 20px; }
+
+#modal {
+  position: fixed; inset: 0;
+  background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px);
+  display: none; justify-content: center; align-items: center;
+  z-index: 1000; opacity: 0; transition: opacity 0.3s ease;
+}
+
+.box {
+  background: rgba(10, 10, 15, 0.95); color: white;
+  padding: 40px; border-radius: 20px; max-width: 600px;
+  text-align: center; border: 1px solid var(--primary-gold);
+  box-shadow: 0 0 50px rgba(255, 215, 0, 0.2);
+  transform: scale(0.8); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+#modal.active { opacity: 1; display: flex; }
+#modal.active .box { transform: scale(1); }
+
+.box h2 { color: var(--primary-gold); margin-bottom: 20px; font-size: 28px; text-shadow: 0 0 10px rgba(255,215,0,0.5); }
+.box p { line-height: 1.8; margin-bottom: 30px; font-size: 17px; color: var(--text-light); }
+.box button {
+  background: var(--primary-gold); color: var(--bg-dark);
+  border: none; padding: 12px 30px; border-radius: 30px;
+  cursor: pointer; font-weight: bold; font-size: 16px; transition: all 0.3s ease;
+}
+.box button:hover { background: #fff; box-shadow: 0 0 15px var(--primary-gold); }
+
+/* Sumerian background text */
+.sumerian-bg {
+  position: fixed; inset: 0; pointer-events: none; z-index: -1;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Noto Sans Cuneiform', sans-serif;
+  font-size: clamp(100px, 20vw, 250px);
+  color: rgba(255, 215, 0, 0.05); text-align: center;
+  transform: rotate(-30deg); user-select: none;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+  .timeline-line { left: 30px; }
+  .timeline-dot { left: 30px; }
+  .timeline-content { width: calc(100% - 70px); margin-left: auto !important; margin-right: 70px !important; }
+}
+</style>
+</head>
+<body>
+
+<div id="intro">
+  <h1>بــابــل</h1>
+  <p>مدينة الحضارات الأولى... حيث بدأ التاريخ بين الفرات والطين والنار.</p>
+  <canvas id="river"></canvas>
+  <div id="fog"></div>
+  <button id="skipIntro" class="skip-btn">تخطي المقدمة ⏭️</button>
+</div>
+
+<canvas id="rain"></canvas>
+<div class="sumerian-bg">𒀀𒉿𒀭</div>
+
+<button id="audioBtn" class="control-btn">🎵 تشغيل الموسيقى</button>
+
+<audio id="audio" loop preload="none">
+  <source src="https://cdn.pixabay.com/download/audio/2021/10/11/audio_93e40dec2.mp3?filename=mysterious-ancient-temple-12994.mp3">
+</audio>
+<audio id="gateSound" preload="auto">
+  <source src="https://cdn.pixabay.com/download/audio/2022/01/18/audio_8c37a876c.mp3?filename=magical-twist-6464.mp3">
+</audio>
+
+<main id="main">
+  <header class="hero">
+    <video autoplay muted loop playsinline>
+      <source src="https://cdn.coverr.co/videos/coverr-desert-1560916884088">
+    </video>
+    <div class="overlay"></div>
+    <div class="title">بابل</div>
+  </header>
+
+  <section>
+    <h3>📜 نشأة بابل</h3>
+    <article class="card">مدينة ولدت من الطين والماء، بين ضفتي الفرات. كانت في بدايتها مجرد بلدة صغيرة، لكنها نمت بفضل موقعها الاستراتيجي وذكاء حكامها لتصبح جوهرة العالم القديم.</article>
+  </section>
+
+  <section>
+    <h3>👑 الملوك</h3>
+    <article class="card">حمورابي (حوالي 1810-1750 قبل الميلاد) كان ملك بابل القديمة الأكثر شهرة، مؤسس الإمبراطورية البابلية الأولى. اشتهر بمجموعة قوانينه المكونة من 282 قانوناً محفورة على عمود بازلتي...</article>
+  </section>
+
+  <section>
+    <h3>⏳ خط الزمن</h3>
+    <div class="timeline-container" id="timeline">
+      <div class="timeline-line"></div>
+      </div>
+  </section>
+
+  <section>
+    <p style="text-align:center;color:var(--primary-gold);font-size:18px;margin-top:50px;">تصميم: المهندس بهاء اسامه</p>
+  </section>
+</main>
+
+<div id="modal">
+  <div class="box">
+    <h2 id="modal-title"></h2>
+    <p id="modal-content"></p>
+    <button onclick="closeModal()">إغلاق البوابة</button>
+  </div>
+</div>
+
+<script>
+// ===== INTRO LOGIC & SKIP FUNCTIONALITY =====
+const intro = document.getElementById("intro");
+const main = document.getElementById("main");
+const gateSound = document.getElementById("gateSound");
+let introTimeout, exitTimeout;
+
+function exitIntro() {
+  gateSound.play().catch(() => {});
+  intro.classList.add("gate-entry");
+  
+  exitTimeout = setTimeout(() => {
+    intro.style.display = "none";
+    main.style.display = "block";
+    document.body.style.overflow = "auto";
+  }, 1000);
+}
+
+// Auto Exit after 6.5s
+introTimeout = setTimeout(exitIntro, 6500);
+
+// Skip Button logic
+document.getElementById('skipIntro').addEventListener('click', () => {
+  clearTimeout(introTimeout);
+  exitIntro();
+});
+
+// ===== AUDIO CONTROLS =====
+const audio = document.getElementById("audio");
+const audioBtn = document.getElementById("audioBtn");
+let isAudioPlaying = false;
+
+audioBtn.onclick = () => {
+  if (!isAudioPlaying) {
+    audio.play();
+    audioBtn.innerText = "🔊 إيقاف الموسيقى";
+  } else {
+    audio.pause();
+    audioBtn.innerText = "🎵 تشغيل الموسيقى";
+  }
+  isAudioPlaying = !isAudioPlaying;
+};
+
+// ===== DATA & TIMELINE (EVENT DELEGATION) =====
+const eventData = [
+  { id: 'sumer', title: 'السومريون', content: 'السومريون هم أقدم حضارة معروفة في العالم، نشأت في جنوب بلاد ما بين النهرين حوالي 3500 قبل الميلاد. اخترعوا الكتابة المسمارية...' },
+  { id: 'old-babylon', title: 'بابل القديمة', content: 'بابل القديمة كانت مدينة قوية، ازدهرت في القرن 19-16 قبل الميلاد تحت حكم الملك حمورابي.' },
+  { id: 'hammurabi', title: 'حمورابي', content: 'حمورابي اشتهر بمجموعة قوانينه التي تحتوي على 282 قانوناً محفوراً على عمود من البازلت.' },
+  { id: 'ziggurat', title: 'الزقورات', content: 'معابد هرمية مدرجة ترمز للسلم بين الأرض والسماء، أشهرها زقورة بابل.' },
+  { id: 'neo-babylon', title: 'الإمبراطورية الجديدة', content: 'نشأت في 626 ق.م تحت نبوبولاسار، وشهدت ازدهاراً معمارياً عظيماً.' },
+  { id: 'nebuchadnezzar', title: 'نبوخذ نصر الثاني', content: 'أشهر ملوك الإمبراطورية الجديدة، بنى حدائق بابل المعلقة وبوابة عشتار.' },
+];
+
+const timelineContainer = document.getElementById('timeline');
+eventData.forEach((item, index) => {
+  const html = `
+    <div class="timeline-item" data-id="${index}">
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h4>${item.title}</h4>
+        <p>${item.content.substring(0, 50)}...</p>
+      </div>
+    </div>`;
+  timelineContainer.insertAdjacentHTML('beforeend', html);
+});
+
+// Event Delegation for Performance
+timelineContainer.addEventListener('click', (e) => {
+  const item = e.target.closest('.timeline-item');
+  if (!item) return;
+  
+  const data = eventData[item.dataset.id];
+  openModal(data.title, data.content);
+  item.classList.add('active');
+  setTimeout(() => item.classList.remove('active'), 800);
+});
+
+// ===== SCROLL ANIMATIONS (INTERSECTION OBSERVER) =====
+const observerOpts = { threshold: 0.2, rootMargin: "0px 0px -50px 0px" };
+const scrollObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('show');
+      scrollObserver.unobserve(entry.target); // Stop observing once shown
+    }
+  });
+}, observerOpts);
+
+document.querySelectorAll('.card, .timeline-item').forEach(el => scrollObserver.observe(el));
+
+// ===== MODAL LOGIC =====
+const modal = document.getElementById('modal');
+const modalTitle = document.getElementById('modal-title');
+const modalContent = document.getElementById('modal-content');
+
+function openModal(title, content) {
+  modalTitle.innerText = title;
+  modalContent.innerText = content;
+  gateSound.currentTime = 0;
+  gateSound.play().catch(()=>{});
+  
+  modal.style.display = 'flex';
+  // Small delay to allow display:flex to apply before adding active class for transition
+  setTimeout(() => modal.classList.add('active'), 10);
+}
+
+function closeModal() {
+  modal.classList.remove('active');
+  setTimeout(() => modal.style.display = 'none', 300); // Wait for transition
+}
+
+// ===== OPTIMIZED CANVAS RIVER =====
+const canvas = document.getElementById("river");
+const ctx = canvas.getContext("2d");
+let t = 0;
+
+// Pre-calculate sparkles for performance instead of Math.random() in the draw loop
+const sparkles = Array.from({length: 40}, () => ({
+  x: Math.random(), 
+  yOffset: Math.random() * 20,
+  speed: Math.random() * 0.05 + 0.02
+}));
+
+function resizeRiver(){
+  canvas.width = window.innerWidth;
+  canvas.height = 280;
+}
+window.addEventListener("resize", resizeRiver);
+resizeRiver();
+
+function drawRiver(){
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  let grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  grad.addColorStop(0, "rgba(120,220,255,0.20)");
+  grad.addColorStop(0.5, "rgba(10,90,140,0.55)");
+  grad.addColorStop(1, "rgba(0,20,50,0.95)");
+  ctx.fillStyle = grad;
+
+  ctx.beginPath();
+  // Optimized drawing: step by 2 pixels instead of 1 for performance boost
+  for(let x=0; x<=canvas.width; x+=2){
+    let wave1 = Math.sin(x*0.015 + t)*18;
+    let wave2 = Math.sin(x*0.007 + t*1.3)*28;
+    let wave3 = Math.sin(x*0.03 + t*0.7)*8;
+    ctx.lineTo(x, 110 + wave1 + wave2 + wave3 + (x * 0.002));
+  }
+  ctx.lineTo(canvas.width, canvas.height);
+  ctx.lineTo(0, canvas.height);
+  ctx.closePath();
+  ctx.fill();
+
+  // Draw optimized sparkles
+  ctx.fillStyle = "rgba(255,255,255,0.4)";
+  sparkles.forEach(s => {
+    let actualX = (s.x * canvas.width + t * 50 * s.speed) % canvas.width;
+    let waveY = 110 + Math.sin(actualX*0.015 + t)*18 + Math.sin(actualX*0.007 + t*1.3)*28;
+    ctx.fillRect(actualX, waveY + s.yOffset, 2, 2);
+  });
+
+  t += 0.025;
+  requestAnimationFrame(drawRiver);
+}
+drawRiver();
+
+// ===== RAIN SYSTEM =====
+const rain = document.getElementById("rain");
+const rctx = rain.getContext("2d");
+let drops = [];
+
+function resizeRain(){
+  rain.width = window.innerWidth;
+  rain.height = window.innerHeight;
+  // Re-init drops on resize
+  drops = Array.from({length: window.innerWidth > 768 ? 150 : 50}, () => ({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    l: Math.random() * 15 + 5,
+    speed: Math.random() * 5 + 5
+  }));
+}
+window.addEventListener("resize", resizeRain);
+resizeRain();
+
+function drawRain(){
+  rctx.clearRect(0,0,rain.width,rain.height);
+  rctx.strokeStyle="rgba(180,220,255,0.2)";
+  rctx.lineWidth=1;
+  rctx.beginPath();
+  
+  for(let d of drops){
+    rctx.moveTo(d.x, d.y);
+    rctx.lineTo(d.x, d.y + d.l);
+    d.y += d.speed;
+    if(d.y > rain.height){
+      d.y = -20;
+      d.x = Math.random() * rain.width;
+    }
+  }
+  rctx.stroke();
+  requestAnimationFrame(drawRain);
+}
+drawRain();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>بابل | ملحمة الحضارة الخالدة</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Cuneiform&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #0a0601;
+  color: #f7f2e0;
+  font-family: 'Cairo', 'Georgia', serif;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+/* ===== INTRO - ISHTAR GATE EPIC ===== */
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: radial-gradient(circle at 30% 10%, #001433, #010a1f);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  backdrop-filter: blur(2px);
+  transition: opacity 1.2s cubic-bezier(0.23, 1, 0.32, 1);
+  overflow: hidden;
+}
+
+#intro::before {
+  content: '';
+  position: absolute;
+  width: 200%;
+  height: 200%;
+  background: repeating-linear-gradient(45deg, rgba(255,215,0,0.03) 0px, rgba(255,215,0,0.03) 2px, transparent 2px, transparent 8px);
+  animation: drift 20s linear infinite;
+}
+
+@keyframes drift {
+  0% { transform: translate(0,0); }
+  100% { transform: translate(-10%, -10%); }
+}
+
+#intro h1 {
+  font-size: clamp(3rem, 12vw, 6rem);
+  color: #ffd966;
+  letter-spacing: 12px;
+  text-shadow: 0 0 25px #ffae00, 0 0 45px #b45f06;
+  animation: floatTitle 3s ease-in-out infinite, goldGlow 2s alternate infinite;
+  z-index: 2;
+  font-weight: 700;
+}
+
+@keyframes goldGlow {
+  from { text-shadow: 0 0 8px #e6b422; }
+  to { text-shadow: 0 0 28px #ff7e05, 0 0 8px #ffc107; }
+}
+
+@keyframes floatTitle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-18px); }
+}
+
+#intro p {
+  max-width: 85%;
+  font-size: 1.2rem;
+  text-align: center;
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(6px);
+  padding: 1rem 2rem;
+  border-radius: 60px;
+  margin-top: 1.5rem;
+  border: 1px solid rgba(255,215,0,0.3);
+  font-weight: 300;
+  line-height: 1.8;
+  z-index: 2;
+}
+
+@keyframes gateEntry {
+  0% { transform: scale(1); filter: blur(0px); opacity: 1; }
+  100% { transform: scale(1.35); filter: blur(12px); opacity: 0; }
+}
+
+/* GLOBAL CANVAS (river + rain) */
+#riverCanvas {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 260px;
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 -4px 12px rgba(0,0,0,0.5));
+}
+
+#rainCanvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.fog-overlay {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 280px;
+  background: radial-gradient(ellipse at 50% 100%, rgba(210, 230, 255, 0.12), transparent 70%);
+  pointer-events: none;
+  z-index: 4;
+  mix-blend-mode: soft-light;
+  animation: fogDrift 14s infinite alternate;
+}
+
+@keyframes fogDrift {
+  0% { opacity: 0.3; transform: translateX(-5%); }
+  100% { opacity: 0.7; transform: translateX(5%); }
+}
+
+/* MAIN CONTENT */
+#main {
+  display: none;
+  position: relative;
+  z-index: 5;
+  background: #050300e0;
+}
+
+.hero {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  text-align: center;
+}
+
+.hero video {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.35) contrast(1.2) saturate(0.8);
+  z-index: -2;
+}
+
+.hero .overlay-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 40%, #000000cc 90%);
+}
+
+.hero .title {
+  font-size: clamp(2.8rem, 15vw, 7rem);
+  color: #ffd966;
+  text-shadow: 0 0 20px #ff9800, 0 0 40px #b95f00;
+  letter-spacing: 0.1em;
+  animation: flamePulse 2s infinite alternate;
+  z-index: 2;
+}
+
+@keyframes flamePulse {
+  0% { text-shadow: 0 0 8px #ffb347; }
+  100% { text-shadow: 0 0 35px #ff5e00, 0 0 12px #ffb347; }
+}
+
+section {
+  padding: 5rem 2rem;
+  max-width: 1300px;
+  margin: 0 auto;
+}
+
+.card {
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+  border-radius: 28px;
+  padding: 2rem;
+  margin: 1.5rem 0;
+  border: 1px solid rgba(218, 165, 32, 0.3);
+  transition: all 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+  transform: translateY(45px);
+  opacity: 0;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+.card.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.card:hover {
+  border-color: rgba(255, 215, 0, 0.7);
+  box-shadow: 0 15px 40px rgba(0,0,0,0.5), 0 0 15px rgba(255,215,0,0.3);
+  background: rgba(10, 5, 1, 0.8);
+}
+
+h3 {
+  font-size: 2rem;
+  color: #f3bc3c;
+  margin-bottom: 1rem;
+  border-right: 4px solid #ffc857;
+  padding-right: 1rem;
+  display: inline-block;
+}
+
+/* TIMELINE - محسّن بالكامل */
+.timeline-container {
+  position: relative;
+  max-width: 950px;
+  margin: 2rem auto;
+  padding: 1rem 0;
+}
+
+.timeline-line {
+  position: absolute;
+  right: 50%;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(to bottom, #f0b429, #5f3b1c, #f0b429);
+  transform: translateX(50%);
+  box-shadow: 0 0 8px #ffb347;
+  z-index: 1;
+}
+
+.timeline-item {
+  position: relative;
+  display: flex;
+  justify-content: flex-start;
+  margin: 2rem 0;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  opacity: 0;
+  transform: translateX(30px);
+  transition: all 0.6s ease;
+}
+
+.timeline-item.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.timeline-dot {
+  position: absolute;
+  right: 50%;
+  width: 20px;
+  height: 20px;
+  background: #ffcf4a;
+  border-radius: 50%;
+  transform: translateX(50%);
+  border: 2px solid #1e1406;
+  box-shadow: 0 0 12px gold;
+  z-index: 2;
+  transition: all 0.2s;
+}
+
+.timeline-content {
+  width: 45%;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(10px);
+  padding: 1.2rem 1.8rem;
+  border-radius: 24px;
+  border: 1px solid rgba(218, 165, 32, 0.5);
+  transition: 0.2s linear;
+}
+
+.timeline-item:nth-child(odd) .timeline-content {
+  margin-right: 5%;
+  margin-left: auto;
+  text-align: right;
+}
+
+.timeline-item:nth-child(even) .timeline-content {
+  margin-left: 5%;
+  margin-right: auto;
+  text-align: right;
+}
+
+.timeline-content h4 {
+  color: #ffd966;
+  font-size: 1.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.timeline-content p {
+  color: #f3e5c9;
+  line-height: 1.5;
+  font-size: 0.9rem;
+}
+
+.timeline-item:hover .timeline-content {
+  background: rgba(30, 20, 5, 0.85);
+  border-color: #ffc857;
+  transform: scale(1.02);
+}
+
+.timeline-item.active .timeline-dot {
+  background: #fff2b5;
+  box-shadow: 0 0 18px #ffd966;
+  animation: dotPulse 0.5s ease;
+}
+
+@keyframes dotPulse {
+  0% { transform: translateX(50%) scale(1); }
+  50% { transform: translateX(50%) scale(1.6); background: #ffe6a3; }
+}
+
+/* MODAL GATE 3D */
+#modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(10px);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 20000;
+  perspective: 1200px;
+}
+
+.modal-box {
+  background: #120c03e6;
+  padding: 2rem;
+  border-radius: 40px;
+  max-width: 550px;
+  width: 90%;
+  text-align: center;
+  border: 2px solid #e7b42c;
+  box-shadow: 0 0 60px rgba(255, 200, 50, 0.5);
+  transform: scale(0.8) rotateX(10deg);
+  transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.2), opacity 0.3s;
+  opacity: 0;
+}
+
+.modal-box.open-anim {
+  transform: scale(1) rotateX(0deg);
+  opacity: 1;
+}
+
+.modal-box h2 {
+  color: #ffcd74;
+  font-size: 1.8rem;
+  margin-bottom: 1rem;
+}
+
+.modal-box p {
+  line-height: 1.8;
+  font-size: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.modal-box button {
+  background: #ffcd74;
+  border: none;
+  padding: 0.7rem 2rem;
+  border-radius: 50px;
+  font-weight: bold;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.modal-box button:hover {
+  background: #ffb347;
+  transform: scale(1.05);
+  box-shadow: 0 0 12px #ffc857;
+}
+
+/* Audio button */
+#audioCtrl {
+  position: fixed;
+  bottom: 22px;
+  left: 22px;
+  z-index: 9999;
+  background: #2c2416cc;
+  backdrop-filter: blur(12px);
+  border: 1px solid #ffc857;
+  color: #ffdd99;
+  padding: 10px 18px;
+  border-radius: 50px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+  font-size: 0.9rem;
+}
+
+#audioCtrl:hover {
+  background: #ffcd74;
+  color: #1c1508;
+}
+
+/* sumerian decorative */
+.sumerian-bg {
+  position: fixed;
+  bottom: 10%;
+  right: -5%;
+  font-size: 10rem;
+  font-family: 'Noto Sans Cuneiform', monospace;
+  color: rgba(255, 195, 80, 0.05);
+  pointer-events: none;
+  z-index: 0;
+  transform: rotate(-15deg);
+  user-select: none;
+  white-space: nowrap;
+}
+
+/* RESPONSIVE */
+@media (max-width: 850px) {
+  .timeline-line {
+    right: 20px;
+    transform: translateX(0);
+  }
+  .timeline-dot {
+    right: 20px;
+    transform: translateX(0);
+  }
+  .timeline-content {
+    width: 80%;
+    margin-right: 45px !important;
+    margin-left: auto !important;
+  }
+  .timeline-item:nth-child(odd) .timeline-content,
+  .timeline-item:nth-child(even) .timeline-content {
+    margin-left: auto;
+    margin-right: 45px;
+  }
+  section {
+    padding: 2rem 1.2rem;
+  }
+  h3 {
+    font-size: 1.6rem;
+  }
+  .card {
+    padding: 1.2rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .timeline-content h4 {
+    font-size: 1.1rem;
+  }
+  .timeline-content p {
+    font-size: 0.8rem;
+  }
+}
+
+/* footer */
+.credits {
+  text-align: center;
+  padding: 2rem;
+  color: #c9aa4b;
+  border-top: 1px solid rgba(255, 200, 100, 0.2);
+  margin-top: 2rem;
+  font-size: 0.9rem;
+}
+</style>
+</head>
+<body>
+
+<!-- INTRO GATE -->
+<div id="intro">
+  <h1>بــابــل</h1>
+  <p>مدينة الحضارات الأولى... حيث ولد القانون والفلك، وحيث ارتقت الروح بين الطين والنجوم.</p>
+  <div class="fog-overlay" style="bottom:0; height:100%; background:radial-gradient(ellipse, #ffe6b310, transparent);"></div>
+</div>
+
+<!-- Global atmospheric canvas -->
+<canvas id="riverCanvas"></canvas>
+<canvas id="rainCanvas"></canvas>
+<div class="fog-overlay"></div>
+<div class="sumerian-bg">𒀭𒈨𒌍𒐖</div>
+
+<button id="audioCtrl">🎵 تفعيل الموسيقى</button>
+
+<audio id="bgAudio" loop preload="auto">
+  <source src="https://cdn.pixabay.com/download/audio/2021/10/11/audio_93e40dec2.mp3?filename=mysterious-ancient-temple-12994.mp3" type="audio/mpeg">
+</audio>
+<audio id="gateFx" preload="auto">
+  <source src="https://cdn.pixabay.com/download/audio/2022/01/18/audio_8c37a876c.mp3?filename=magical-twist-6464.mp3" type="audio/mpeg">
+</audio>
+
+<div id="main">
+  <div class="hero">
+    <video autoplay muted loop playsinline poster="https://placehold.co/1920x1080/1a1a2e/ffcc44?text=بابل">
+      <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" type="video/mp4">
+    </video>
+    <div class="overlay-glow"></div>
+    <div class="title">بابل الخالدة</div>
+  </div>
+
+  <section>
+    <h3>📜 نشأة أسطورة</h3>
+    <div class="card">ولدت بابل من ماء الفرات وطين الأرض، وأضحت في القرن الثامن عشر قبل الميلاد أعجوبة العالم القديم. كانت جسراً بين الحضارات، واحتضنت المعرفة السومرية و الروح الأكادية لتصبح منارة للقانون والفن.</div>
+  </section>
+
+  <section>
+    <h3>👑 حمورابي: واضع العدالة</h3>
+    <div class="card">الملك حمورابي (1792-1750 ق.م) أرسى أعمدة القانون المدون: 282 مادة محفورة على مسلة من الديوريت الأسود. شملت القوانين حقوق المرأة، التجارة، والعقوبات. جعلت بابل تُعرف باسم "دار العدل" ووحّدت القبائل تحت راية مدينة آلهة مردوخ.</div>
+  </section>
+
+  <section>
+    <h3>💰 اقتصاد النهرين</h3>
+    <div class="card">كانت بابل سوقاً عالمياً يلتقي فيه تجار الهند، الأناضول ومصر. استخدموا الفضة كعملة، وطوروا عقوداً مصرفية طينية. القنوات المائية حولت الصحراء إلى جنة زراعية، وأنتجت التمور، الشعير، والصوف الفاخر الذي نافس أجود الأقمشة.</div>
+  </section>
+
+  <section>
+    <h3>🛐 آلهة الخلود</h3>
+    <div class="card">مردوخ إله بابل الأعلى، خالق الكون حسب ملحمة "إنوما إيليش". عشتار إلهة الحب والحرب، ونابو إله الحكمة. أُقيمت طقوس الأكيتو السنوية حيث كان الملك يتواضع أمام تمثال مردوخ لضمان خصوبة الأرض وانتصارات الجيوش.</div>
+  </section>
+
+  <section>
+    <h3>🏛️ بوابة عشتار والعجائب</h3>
+    <div class="card">زُينت بوابة عشتار بالطوب المزجج باللازورد والتنانين والثيران. الحدائق المعلقة التي شيّدها نبوخذ نصر الثاني لزوجته الميدية كانت تحفة ترويها الأساطير. رفعوا الزقورات بسبع طوابق لتلامس السماء، مزينة بالذهب والنحاس اللامع.</div>
+  </section>
+
+  <section>
+    <h3>🔭 علوم الفضاء والجبر</h3>
+    <div class="card">البابليون أول من قسم الدائرة إلى 360 درجة، وتوقعوا الكسوفات بدقة مذهلة. طوّروا نظام الأرقام الستيني الذي نعتمده حتى الآن (الزمن والزوايا). الألواح الطينية تحمل معادلات تربيعية وحلولاً للمساحات المعقدة قبل فيثاغورس بقرون.</div>
+  </section>
+
+  <section>
+    <h3>🏠 الحياة اليومية</h3>
+    <div class="card">تعددت الطبقات: الملوك والكهنة، التجار، الحرفيون والعبيد. كانت المدارس (إيدوبا) تعلم الكتابة المسمارية والرياضيات. البيوت مبنية من اللبن، احتوت على حدائق صغيرة. كانت الموسيقى والرقص في الأعياد جزءاً من الفرح، وتطور الطب بالوصفات العشبية والعسل.</div>
+  </section>
+
+  <section>
+    <h3>⏳ خط زمن الإمبراطورية</h3>
+    <div class="timeline-container">
+      <div class="timeline-line"></div>
+      
+      <div class="timeline-item" data-key="السومريون">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content"><h4>السومريون (3500 ق.م)</h4><p>اختراع الكتابة المسمارية، المدن الأولى، الأساس الذي نبتت عليه بابل.</p></div>
+      </div>
+      <div class="timeline-item" data-key="بابل القديمة">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content"><h4>الدولة البابلية القديمة</h4><p> صعود بابل تحت حمورابي، امتداد السلطة من الخليج إلى الفرات الأوسط.</p></div>
+      </div>
+      <div class="timeline-item" data-key="حمورابي">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content"><h4>حمورابي العظيم</h4><p>مسلة القوانين الشهيرة "العين بالعين" وإرساء دعائم الملكية المنظمة.</p></div>
+      </div>
+      <div class="timeline-item" data-key="الزقورات">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content"><h4>عمارة الزقورات</h4><p>أبراج معابد هرمية ترمز للصلة بين البشر والآلهة، أشهرها زقورة إيتيمينانكي.</p></div>
+      </div>
+      <div class="timeline-item" data-key="سقوط بابل القديمة">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content"><h4>سقوط الدولة القديمة (1595 ق.م)</h4><p>غزو الحيثيون بابل، بداية عصور الظلام النسبية.</p></div>
+      </div>
+      <div class="timeline-item" data-key="الإمبراطورية البابلية الجديدة">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content"><h4>الإمبراطورية الكلدانية (626 ق.م)</h4><p>نهضة جديدة تحت حكم نبوبولاسار، استعادة الأمجاد.</p></div>
+      </div>
+      <div class="timeline-item" data-key="نبوخذ نصر">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content"><h4>نبوخذ نصر الثاني</h4><p>باني الحدائق المعلقة، فاتح أورشليم، ملك العظمة الذهبية.</p></div>
+      </div>
+      <div class="timeline-item" data-key="سقوط بابل أمام الفرس">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content"><h4>سقوط بابل (539 ق.م)</h4><p>دخول قورش الكبير، نهاية الحكم البابلي المستقل، لكن الإرث بقي خالداً.</p></div>
+      </div>
+    </div>
+  </section>
+  <div class="credits">✨ تصميم: المهندس بهاء اسامه | استلهام من أسوار عشتار ✨</div>
+</div>
+
+<div id="modal">
+  <div class="modal-box">
+    <h2 id="modalTitle"></h2>
+    <p id="modalDesc"></p>
+    <button id="closeModalBtn">أغلق البوابة</button>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ------------------------- INTRO + GATE EFFECT (SMOOTH) --------------------
+    const introDiv = document.getElementById('intro');
+    const mainDiv = document.getElementById('main');
+    const gateAudio = document.getElementById('gateFx');
+    const bgAudio = document.getElementById('bgAudio');
+    const audioBtn = document.getElementById('audioCtrl');
+
+    // global audio control: only with user interaction
+    let audioAllowed = false;
+    function enableAudioOnFirstTouch() {
+      if (!audioAllowed) {
+        bgAudio.play().then(() => {
+          audioAllowed = true;
+          audioBtn.innerHTML = '🔊 إيقاف الموسيقى';
+        }).catch(e => console.log("audio wait user gesture"));
+      }
+      document.removeEventListener('click', enableAudioOnFirstTouch);
+      document.removeEventListener('touchstart', enableAudioOnFirstTouch);
+    }
+    document.addEventListener('click', enableAudioOnFirstTouch);
+    document.addEventListener('touchstart', enableAudioOnFirstTouch);
+    
+    audioBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!bgAudio.paused) {
+        bgAudio.pause();
+        audioBtn.innerHTML = '🎵 تشغيل الموسيقى';
+      } else {
+        bgAudio.play().catch(() => {});
+        audioBtn.innerHTML = '🔊 إيقاف الموسيقى';
+      }
+    });
+    
+    // intro close cinematic after delay + gate sound only with user consent? but gate effects for immersion
+    let introTimeout = setTimeout(() => {
+      // play gate sound effect only if user interacted somewhere? not to be blocked, but we try
+      gateAudio.play().catch(e => console.log("gate sfx needs gesture"));
+      introDiv.style.animation = "gateEntry 1.1s forwards";
+      setTimeout(() => {
+        introDiv.style.opacity = "0";
+        setTimeout(() => {
+          introDiv.style.display = "none";
+          mainDiv.style.display = "block";
+          document.body.style.overflow = "auto";
+          // move river canvas to background continue
+          adjustGlobalCanvasLayer();
+        }, 200);
+      }, 300);
+    }, 5200);
+    
+    // adjust canvas index after intro closed
+    function adjustGlobalCanvasLayer() {
+      const riverCan = document.getElementById('riverCanvas');
+      if(riverCan) riverCan.style.zIndex = "3";
+    }
+    
+    // ------------------------- DYNAMIC RIVER WAVE (مياه الفرات)--------------------
+    const riverCanvas = document.getElementById('riverCanvas');
+    const riverCtx = riverCanvas.getContext('2d');
+    let timeFlow = 0;
+    
+    function resizeRiver() {
+      riverCanvas.width = window.innerWidth;
+      riverCanvas.height = 260;
+    }
+    window.addEventListener('resize', resizeRiver);
+    resizeRiver();
+    
+    function drawRiver() {
+      if (!riverCanvas || !riverCtx) return;
+      const w = riverCanvas.width, h = riverCanvas.height;
+      riverCtx.clearRect(0, 0, w, h);
+      let grad = riverCtx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, 'rgba(35, 100, 150, 0.4)');
+      grad.addColorStop(0.6, 'rgba(20, 60, 105, 0.7)');
+      grad.addColorStop(1, 'rgba(5, 25, 45, 0.95)');
+      riverCtx.fillStyle = grad;
+      riverCtx.beginPath();
+      for (let x = 0; x <= w; x += 2) {
+        let y1 = 70 + Math.sin(x * 0.012 + timeFlow) * 12;
+        let y2 = Math.sin(x * 0.007 + timeFlow * 1.4) * 18;
+        let y3 = Math.sin(x * 0.024 + timeFlow * 0.8) * 6;
+        let flowOffset = x * 0.003;
+        let y = 90 + y1 + y2 + y3 + flowOffset;
+        riverCtx.lineTo(x, y);
+      }
+      riverCtx.lineTo(w, h);
+      riverCtx.lineTo(0, h);
+      riverCtx.fill();
+      
+      // highlights
+      riverCtx.beginPath();
+      for (let s = 0; s < w; s += 45) {
+        let sparkY = 80 + Math.sin(s * 0.02 + timeFlow) * 15;
+        riverCtx.fillStyle = 'rgba(255,240,175,0.2)';
+        riverCtx.fillRect(s, sparkY, 3, 2);
+      }
+      riverCtx.strokeStyle = 'rgba(255,215,0,0.08)';
+      for (let i = 0; i < 4; i++) {
+        riverCtx.beginPath();
+        for (let x = 0; x < w; x += 30) {
+          let lineY = 110 + Math.sin(x * 0.018 + timeFlow + i) * 9;
+          riverCtx.lineTo(x, lineY);
+        }
+        riverCtx.stroke();
+      }
+      timeFlow += 0.016;
+      requestAnimationFrame(drawRiver);
+    }
+    drawRiver();
+    
+    // RAIN EFFECT (atmospheric)
+    const rainCanvas = document.getElementById('rainCanvas');
+    const rainCtx = rainCanvas.getContext('2d');
+    let rainDrops = [];
+    function resizeRain() {
+      rainCanvas.width = window.innerWidth;
+      rainCanvas.height = window.innerHeight;
+      rainDrops = [];
+      for (let i = 0; i < 220; i++) {
+        rainDrops.push({ x: Math.random() * rainCanvas.width, y: Math.random() * rainCanvas.height, len: 8 + Math.random() * 12, speed: 5 + Math.random() * 8 });
+      }
+    }
+    window.addEventListener('resize', resizeRain);
+    resizeRain();
+    
+    function drawRain() {
+      if (!rainCtx) return;
+      rainCtx.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
+      rainCtx.strokeStyle = 'rgba(180,210,250,0.28)';
+      rainCtx.lineWidth = 1;
+      for (let d of rainDrops) {
+        rainCtx.beginPath();
+        rainCtx.moveTo(d.x, d.y);
+        rainCtx.lineTo(d.x, d.y + d.len);
+        rainCtx.stroke();
+        d.y += d.speed;
+        if (d.y > rainCanvas.height) {
+          d.y = -20;
+          d.x = Math.random() * rainCanvas.width;
+        }
+      }
+      requestAnimationFrame(drawRain);
+    }
+    drawRain();
+    
+    // --------------- CARD REVEAL INTERSECTION OBSERVER -----------------
+    const cards = document.querySelectorAll('.card');
+    const timelineItemsObs = document.querySelectorAll('.timeline-item');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('show');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.2 });
+    cards.forEach(card => revealObserver.observe(card));
+    
+    // timeline reveal
+    const timelineObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.3 });
+    timelineItemsObs.forEach(item => timelineObserver.observe(item));
+    
+    // --------------- MODAL SYSTEM & TIMELINE EVENTS (enriched) ----------
+    const modal = document.getElementById('modal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalDesc = document.getElementById('modalDesc');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    
+    const eventLibrary = {
+      'السومريون': { title: 'السومريون: شعلة البداية', desc: 'أقدم حضارة مكتشفة، طوّروا الكتابة المسمارية والري والعجلة. أسسوا مدينة أور وأوروك، وتركوا ملحمة كلكامش الخالدة.' },
+      'بابل القديمة': { title: 'بابل القديمة (1894 ق.م)', desc: 'نهضة بابل كعاصمة موحدة، شهدت ازدهاراً معمارياً وتوسعاً تحت سلالة عموريون. فُتحت أبوابها للتجارة والفنون.' },
+      'حمورابي': { title: 'حمورابي واضع القانون', desc: 'مسلة حمورابي من أعظم الآثار القانونية، تضمنت مبادئ العدالة، حماية الضعفاء، وتنظيم المجتمع. أظهرت حكمة سياسية فذة.' },
+      'الزقورات': { title: 'الزقورات .. سلالم الآلهة', desc: 'بنايات ضخمة مؤلفة من مصاطب، كانت معبداً للآلهة حامية المدينة. زقورة بابل الأسطورية ألهمت قصة برج بابل.' },
+      'سقوط بابل القديمة': { title: 'سقوط بابل القديمة', desc: 'غزا الحيثيون بابل عام 1595 ق.م ثم حكمها الكاشيون، لكن التراث البابلي ظل حياً.' },
+      'الإمبراطورية البابلية الجديدة': { title: 'الإمبراطورية الكلدانية', desc: 'قادها نابو بولاسر، استعادت المجد ووسعت الأراضي حتى سوريا، أعادت بناء المعابد والأسوار.' },
+      'نبوخذ نصر': { title: 'نبوخذ نصر الثاني', desc: 'أعظم ملوك بابل الجديدة، بنى بوابة عشتار المذهلة، حدائق بابل المعلقة، وسبى اليهود لكنه رفع الفن لعنان السماء.' },
+      'سقوط بابل أمام الفرس': { title: 'الفتح الفارسي', desc: 'عام 539 ق.م دخل قورش الكبير بابل دون مقاومة، واندمجت الحضارة البابلية في الإمبراطورية الأخمينية.' }
+    };
+    
+    function openModal(key) {
+      const data = eventLibrary[key];
+      if (!data) return;
+      modalTitle.innerText = data.title;
+      modalDesc.innerText = data.desc;
+      modal.style.display = 'flex';
+      const modalBox = modal.querySelector('.modal-box');
+      modalBox.classList.remove('open-anim');
+      void modalBox.offsetWidth; // reflow
+      modalBox.classList.add('open-anim');
+      gateAudio.currentTime = 0;
+      gateAudio.play().catch(() => {});
+    }
+    
+    function closeModalFunc() {
+      modal.style.display = 'none';
+    }
+    
+    closeModalBtn.addEventListener('click', closeModalFunc);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModalFunc();
+    });
+    
+    document.querySelectorAll('.timeline-item').forEach(el => {
+      const keyAttr = el.getAttribute('data-key');
+      if (keyAttr && eventLibrary[keyAttr]) {
+        el.addEventListener('click', () => {
+          openModal(keyAttr);
+          el.classList.add('active');
+          setTimeout(() => el.classList.remove('active'), 400);
+        });
+      }
+    });
+    
+    // force scroll and layout stability
+    window.addEventListener('load', () => {
+      document.body.style.overflow = "hidden";
+      setTimeout(() => { if(introDiv.style.display !== "none") return; document.body.style.overflow = "auto"; }, 6400);
+    });
+    
+  })();
+</script>
+</body>
+</html>
